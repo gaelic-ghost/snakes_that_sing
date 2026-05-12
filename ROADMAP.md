@@ -46,7 +46,7 @@ Use this section as a concise rollup of milestone names and statuses, not as a s
 
 - Milestone 0: Workspace Foundation - Completed
 - Milestone 1: HTTP Parity Map - Completed
-- Milestone 2: SpeakSwiftlyTool Backend Adapter - Planned
+- Milestone 2: SpeakSwiftlyTool Backend Adapter - In Progress
 - Milestone 3: Runtime And Speech Routes - Planned
 - Milestone 4: Profiles, Playback, And Retained Requests - Planned
 - Milestone 5: Local E2E And Operator Docs - Planned
@@ -117,7 +117,7 @@ Completed
 
 ### Status
 
-Planned
+In Progress
 
 ### Scope
 
@@ -257,6 +257,10 @@ Planned
   is stable.
 
 ## History
+
+- 2026-05-12: Started Milestone 2 by adding the backend adapter boundary,
+  `SpeakSwiftlyTool` launch-argument builder, JSONL request-line serialization,
+  stdout event parsing, and retained per-request event snapshots.
 
 - Initial roadmap created for the `SlitherSpeech` uv workspace and FastAPI HTTP
   parity plan.

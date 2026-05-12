@@ -1,6 +1,13 @@
 import os
 from pathlib import Path
 
+from slither_speech.backend.jsonl import (
+    RequestEventStore,
+    RequestSnapshot,
+    ToolEvent,
+    ToolOperation,
+    ToolRequestLine,
+)
 from slither_speech.models.runtime import BackendReadiness, BackendToolState
 from slither_speech.settings import Settings
 
@@ -8,6 +15,7 @@ from slither_speech.settings import Settings
 class SpeakSwiftlyToolBackend:
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
+        self._event_store = RequestEventStore()
 
     def readiness(self) -> BackendReadiness:
         tool_path = self._settings.tool_path
@@ -53,6 +61,45 @@ class SpeakSwiftlyToolBackend:
             )
 
         return BackendReadiness(tool="configured")
+
+    def make_request(
+        self,
+        op: ToolOperation,
+        fields: dict[str, object] | None = None,
+        *,
+        request_id: str | None = None,
+    ) -> ToolRequestLine:
+        return ToolRequestLine.create(op=op, fields=fields, request_id=request_id)
+
+    def request_snapshot(self, request_id: str) -> RequestSnapshot | None:
+        return self._event_store.get(request_id)
+
+    def record_stdout_line(self, line: str) -> RequestSnapshot:
+        return self._event_store.record(ToolEvent.parse_line(line))
+
+    def launch_arguments(self) -> list[str]:
+        readiness = self.readiness()
+        if readiness.tool != "configured" or self._settings.tool_path is None:
+            message = readiness.message or (
+                "SpeakSwiftlyTool launch arguments are unavailable because "
+                "SLITHER_SPEECH_TOOL_PATH is not configured with an executable file."
+            )
+            raise RuntimeError(message)
+
+        arguments = [str(self._settings.tool_path)]
+        if self._settings.state_root is not None:
+            arguments.extend(["--state-root", str(self._settings.state_root)])
+        if self._settings.system_profile_resource_root is not None:
+            arguments.extend(
+                [
+                    "--system-profile-resource-root",
+                    str(self._settings.system_profile_resource_root),
+                ]
+            )
+        if self._settings.allow_profile_cpu_fallback:
+            arguments.append("--allow-profile-cpu-fallback")
+        arguments.extend(["--marvis-resident-policy", self._settings.marvis_resident_policy])
+        return arguments
 
     def _unavailable_tool(
         self,
