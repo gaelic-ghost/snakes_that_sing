@@ -1,0 +1,6 @@
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["packages/slither-speech/tests"]
